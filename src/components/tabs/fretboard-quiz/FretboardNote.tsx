@@ -1,4 +1,4 @@
-import type { Note } from '../../lib/models/notes';
+import type { Note } from '../../../lib/models/notes';
 
 export interface FretboardNoteProps {
     cx: number;

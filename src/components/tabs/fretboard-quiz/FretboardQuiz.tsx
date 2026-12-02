@@ -1,4 +1,4 @@
-import { Fretboard } from '../ui/Fretboard';
+import { Fretboard } from './Fretboard';
 
 export function FretboardQuiz() {
     return <Fretboard />;

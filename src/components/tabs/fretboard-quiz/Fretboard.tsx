@@ -1,0 +1,125 @@
+import type { JSX } from 'react/jsx-dev-runtime';
+
+import { STRING_TUNINGS } from '../../../lib/utils/consts';
+import { getNoteAtFret } from '../../../lib/utils/note-utils';
+import { FretboardNote } from './FretboardNote';
+
+export function Fretboard() {
+    // We will draw the nut (fret 0) at X = 0, and the last fret at X = svgWidth
+    // The nut will go from y = 0 to y = svgHeight. The other frets will start and end half a string space from the top and bottom of the SVG.
+    // The strings will go from x=0 to x=svgWidth, the top and bottom strings will align with the ends of the frets (and the others evenly spaced within)
+    // The note circles for open notes will extend into negative x coordinates, so we will adjust the viewbox to include it
+
+    // Logical dimensions
+    const strings = 6;
+    const frets = 21;
+
+    const stringSpacing = 40; // fixed spacing in SVG coordinate space
+
+    // SVG coordinate space
+    const svgWidth = 1000;
+    const svgHeight = strings * stringSpacing;
+
+    const fretSpacing = svgWidth / frets; // the space taken by the open notes extends to the left and so does not affect this
+
+    const getStringY = (stringIdx: number) => (stringIdx + 0.5) * stringSpacing;
+    const getFretX = (fretIndex: number) => fretIndex * fretSpacing; // offset to the right to account for extra open note
+    const getNoteCx = (fretIndex: number) => getFretX(fretIndex) - fretSpacing / 2;
+
+    const stringX1 = 0;
+    const stringX2 = svgWidth;
+
+    const fretY1 = getStringY(0);
+    const fretY2 = getStringY(strings - 1);
+
+    const noteRadius = fretSpacing * 0.3;
+
+    const tuning = STRING_TUNINGS[0];
+
+    const viewBoxOffset = Math.abs(getNoteCx(0) - noteRadius);
+
+    return (
+        <svg
+            viewBox={`${-viewBoxOffset} 0 ${svgWidth + viewBoxOffset + 1} ${svgHeight}`}
+            id="fretboard"
+            className="fretboard"
+            style={{ maxWidth: '100%', height: 'auto', border: '1px solid black' }}
+        >
+            {Array.from({ length: strings }).map((_, stringIdx) => (
+                <line
+                    key={`string-${stringIdx}`}
+                    x1={stringX1}
+                    y1={getStringY(stringIdx)}
+                    x2={stringX2}
+                    y2={getStringY(stringIdx)}
+                    stroke="black"
+                    strokeWidth="2"
+                />
+            ))}
+            {Array.from({ length: frets + 1 }).map((_, i) => (
+                <line
+                    key={`fret-${i}`}
+                    x1={getFretX(i)}
+                    y1={i === 0 ? 0 : fretY1}
+                    x2={getFretX(i)}
+                    y2={i === 0 ? svgHeight : fretY2}
+                    stroke="gray"
+                    strokeWidth={i === 0 ? 3 : 1.5}
+                />
+            ))}
+
+            {Array.from({ length: frets }).reduce((acc: JSX.Element[], _, fretIdx) => {
+                const markerFrets = [3, 5, 7, 9, 12, 15, 17, 19, 21, 24];
+                if (!markerFrets.includes(fretIdx + 1) || fretIdx + 1 > frets) {
+                    return acc;
+                }
+                const markerRadius = fretSpacing * 0.175;
+                const markerX = getFretX(fretIdx) + 0.5 * fretSpacing;
+
+                if (fretIdx + 1 === 12 || fretIdx + 1 === 24) {
+                    acc.push(
+                        <circle
+                            key={`marker-${fretIdx}-top`}
+                            cx={markerX}
+                            cy={svgHeight / 2 - stringSpacing}
+                            r={markerRadius}
+                            fill="black"
+                        />,
+                        <circle
+                            key={`marker-${fretIdx}-bottom`}
+                            cx={markerX}
+                            cy={svgHeight / 2 + stringSpacing}
+                            r={markerRadius}
+                            fill="black"
+                        />
+                    );
+                } else {
+                    acc.push(
+                        <circle
+                            key={`marker-${fretIdx}`}
+                            cx={markerX}
+                            cy={svgHeight / 2}
+                            r={markerRadius}
+                            fill="black"
+                        />
+                    );
+                }
+                return acc;
+            }, [] as JSX.Element[])}
+
+            {Array.from({ length: strings }).map((_, stringIdx) =>
+                Array.from({ length: frets + 1 }).map((_, fretIdx) => {
+                    return (
+                        <FretboardNote
+                            key={`note-${stringIdx}-${fretIdx}`}
+                            cx={getNoteCx(fretIdx)}
+                            cy={getStringY(stringIdx)}
+                            r={noteRadius}
+                            note={getNoteAtFret(tuning, strings - stringIdx - 1, fretIdx)}
+                        />
+                    );
+                })
+            )}
+        </svg>
+    );
+}

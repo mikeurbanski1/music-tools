@@ -2,7 +2,7 @@ import * as Tabs from '@radix-ui/react-tabs';
 
 import './App.css';
 
-import { FretboardQuiz } from './components/tabs/FretboardQuiz';
+import { FretboardQuiz } from './components/tabs/fretboard-quiz/FretboardQuiz';
 import { TabTwo } from './components/tabs/TabTwo';
 
 function App() {
