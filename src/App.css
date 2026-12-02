@@ -1,0 +1,48 @@
+html,
+body,
+#root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.App {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.tabs-list {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+}
+
+.tabs-trigger {
+    padding: 0.75rem 1rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.tabs-trigger[data-state='active'] {
+    border-bottom-color: var(--accent);
+    color: var(--text-h);
+}
+
+.tabs-trigger:focus-visible,
+.tabs-content:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.tabs-content {
+    padding: 1rem;
+}
