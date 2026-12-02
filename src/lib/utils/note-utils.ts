@@ -8,3 +8,45 @@ export const getNoteAtFret = (tuning: Tuning, stringIndex: number, fretIndex: nu
     const octave = openNote.octave + Math.floor((openNoteIndex + fretIndex) / notes.length);
     return { name: notes[noteIndex], octave };
 };
+
+interface GenerateFretboardNotesReturn {
+    notes: Note[][];
+    frets: number;
+    strings: number;
+    pitchClassLookup: Record<string, { stringIndex: number; fretIndex: number }[]>;
+    exactPitchLookup: Record<string, { stringIndex: number; fretIndex: number }[]>;
+}
+export const generateFretboardNotes = (
+    tuning: Tuning,
+    frets: number,
+    strings: number
+): GenerateFretboardNotesReturn => {
+    const pitchClassLookup: Record<string, { stringIndex: number; fretIndex: number }[]> = {};
+    const exactPitchLookup: Record<string, { stringIndex: number; fretIndex: number }[]> = {};
+    const notes = Array.from({ length: strings }).map((_, stringIdx) =>
+        Array.from({ length: frets }).map((_, fretIdx) => {
+            const note = getNoteAtFret(tuning, stringIdx, fretIdx);
+            const pitchClass = note.name;
+            const exactPitch = `${note.name}${note.octave}`;
+
+            if (!pitchClassLookup[pitchClass]) {
+                pitchClassLookup[pitchClass] = [];
+            }
+            pitchClassLookup[pitchClass].push({ stringIndex: stringIdx, fretIndex: fretIdx });
+
+            if (!exactPitchLookup[exactPitch]) {
+                exactPitchLookup[exactPitch] = [];
+            }
+            exactPitchLookup[exactPitch].push({ stringIndex: stringIdx, fretIndex: fretIdx });
+
+            return note;
+        })
+    );
+    return {
+        notes,
+        frets,
+        strings,
+        pitchClassLookup,
+        exactPitchLookup,
+    };
+};

@@ -1,18 +1,19 @@
 import type { JSX } from 'react/jsx-dev-runtime';
 
-import { STRING_TUNINGS } from '../../../lib/utils/consts';
-import { getNoteAtFret } from '../../../lib/utils/note-utils';
+import type { Tuning } from '../../../lib/models/notes';
+import { generateFretboardNotes, getNoteAtFret } from '../../../lib/utils/note-utils';
 import { FretboardNote } from './FretboardNote';
 
-export function Fretboard() {
+export interface FretboardProps {
+    tuning: Tuning;
+    frets?: number;
+    strings?: number;
+}
+export function Fretboard({ tuning, frets = 21, strings = 6 }: FretboardProps) {
     // We will draw the nut (fret 0) at X = 0, and the last fret at X = svgWidth
     // The nut will go from y = 0 to y = svgHeight. The other frets will start and end half a string space from the top and bottom of the SVG.
     // The strings will go from x=0 to x=svgWidth, the top and bottom strings will align with the ends of the frets (and the others evenly spaced within)
     // The note circles for open notes will extend into negative x coordinates, so we will adjust the viewbox to include it
-
-    // Logical dimensions
-    const strings = 6;
-    const frets = 21;
 
     const stringSpacing = 40; // fixed spacing in SVG coordinate space
 
@@ -34,9 +35,9 @@ export function Fretboard() {
 
     const noteRadius = fretSpacing * 0.3;
 
-    const tuning = STRING_TUNINGS[0];
-
     const viewBoxOffset = Math.abs(getNoteCx(0) - noteRadius);
+
+    const fretboardNotes = generateFretboardNotes(tuning, frets, strings);
 
     return (
         <svg
