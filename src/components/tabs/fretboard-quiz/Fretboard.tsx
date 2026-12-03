@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import type { JSX } from 'react/jsx-dev-runtime';
 
-import type { Tuning } from '../../../lib/models/notes';
+import type { FretNote, Note, Tuning } from '../../../lib/models/notes';
 import { generateFretboardNotes, getNoteAtFret } from '../../../lib/utils/note-utils';
 import { FretboardNote } from './FretboardNote';
 
@@ -23,6 +24,7 @@ export function Fretboard({ tuning, frets = 21, strings = 6 }: FretboardProps) {
 
     const fretSpacing = coordSpaceWidth / frets; // the space taken by the open notes extends to the left and so does not affect this
 
+    // string index will be 0 for the top (high) string, EXCEPT in tunings, which are conventionally low to high
     const getStringY = (stringIdx: number) => (stringIdx + 0.5) * stringSpacing;
     const getFretX = (fretIndex: number) => fretIndex * fretSpacing; // offset to the right to account for extra open note
     const getNoteCx = (fretIndex: number) => getFretX(fretIndex) - fretSpacing / 2;
@@ -33,11 +35,48 @@ export function Fretboard({ tuning, frets = 21, strings = 6 }: FretboardProps) {
     const fretY1 = getStringY(0);
     const fretY2 = getStringY(strings - 1);
 
-    const noteRadius = fretSpacing * 0.25;
+    const noteRadius = fretSpacing * 0.3;
 
     const viewBoxOffset = Math.abs(getNoteCx(0) - noteRadius);
 
     const fretboardNotes = generateFretboardNotes(tuning, frets, strings);
+
+    const [selectedNote, setSelectedNote] = useState<FretNote | null>(null);
+    const [selectionState, setSelectionState] = useState<'single' | 'exact' | 'class' | null>(null);
+    const [highlightedNotes, setHighlightedNotes] = useState<FretNote[]>([]);
+
+    const handleNoteClick = (note: FretNote) => {
+        console.log(`Note: ${note.note.name}${note.note.octave}`);
+        if (selectedNote?.fret === note.fret && selectedNote?.string === note.string) {
+            switch (selectionState) {
+                case 'single':
+                    const exactNotes = fretboardNotes.exactPitchLookup[`${note.note.name}${note.note.octave}`] || [];
+                    setHighlightedNotes(
+                        exactNotes.map(({ stringIndex, fret }) => ({ string: stringIndex, fret, note: note.note }))
+                    );
+                    setSelectionState('exact');
+                    break;
+                case 'exact':
+                    const classNotes = fretboardNotes.pitchClassLookup[note.note.name] || [];
+                    setHighlightedNotes(
+                        classNotes.map(({ stringIndex, fret }) => ({ string: stringIndex, fret, note: note.note }))
+                    );
+                    setSelectionState('class');
+                    break;
+                case 'class':
+                    setSelectedNote(null);
+                    setHighlightedNotes([]);
+                    setSelectionState(null);
+                    break;
+                default:
+                    break;
+            }
+        } else {
+            setSelectedNote(note);
+            setSelectionState('single');
+            setHighlightedNotes([]);
+        }
+    };
 
     return (
         <svg
@@ -118,10 +157,16 @@ export function Fretboard({ tuning, frets = 21, strings = 6 }: FretboardProps) {
                     return (
                         <FretboardNote
                             key={`note-${stringIdx}-${fretIdx}`}
-                            cx={getNoteCx(fretIdx)}
-                            cy={getStringY(stringIdx)}
+                            fret={fretIdx}
+                            string={stringIdx}
                             r={noteRadius}
-                            note={getNoteAtFret(tuning, strings - stringIdx - 1, fretIdx)}
+                            note={getNoteAtFret(tuning, stringIdx, fretIdx)}
+                            helperFns={{ getFretX, getNoteCx, getStringY }}
+                            handleClick={handleNoteClick}
+                            isSelected={selectedNote?.fret === fretIdx && selectedNote?.string === stringIdx}
+                            isHighlighted={highlightedNotes.some(
+                                (highlighted) => highlighted.string === stringIdx && highlighted.fret === fretIdx
+                            )}
                         />
                     );
                 })
