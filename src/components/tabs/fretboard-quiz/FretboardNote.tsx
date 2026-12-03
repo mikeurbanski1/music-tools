@@ -19,8 +19,9 @@ export function FretboardNote({ cx, cy, r, fill = 'grey', note }: FretboardNoteP
                 setIsHighlighted(!isHighlighted);
                 console.log(`Note: ${note.name}${note.octave}`);
             }}
+            style={{ cursor: 'pointer' }}
         >
-            <circle cx={0} cy={0} r={r} fill={isHighlighted ? 'yellow' : fill} style={{ cursor: 'pointer' }} />
+            <circle cx={0} cy={0} r={r} fill={isHighlighted ? 'yellow' : 'transparent'} pointerEvents="all" />
             <text
                 visibility={isHighlighted ? 'visible' : 'hidden'}
                 x={0}

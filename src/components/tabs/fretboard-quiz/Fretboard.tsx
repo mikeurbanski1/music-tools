@@ -15,25 +15,25 @@ export function Fretboard({ tuning, frets = 21, strings = 6 }: FretboardProps) {
     // The strings will go from x=0 to x=svgWidth, the top and bottom strings will align with the ends of the frets (and the others evenly spaced within)
     // The note circles for open notes will extend into negative x coordinates, so we will adjust the viewbox to include it
 
-    const stringSpacing = 40; // fixed spacing in SVG coordinate space
+    const stringSpacing = 32; // fixed spacing in SVG coordinate space
 
     // SVG coordinate space
-    const svgWidth = 1000;
-    const svgHeight = strings * stringSpacing;
+    const coordSpaceWidth = 1000;
+    const coordSpaceHeight = strings * stringSpacing;
 
-    const fretSpacing = svgWidth / frets; // the space taken by the open notes extends to the left and so does not affect this
+    const fretSpacing = coordSpaceWidth / frets; // the space taken by the open notes extends to the left and so does not affect this
 
     const getStringY = (stringIdx: number) => (stringIdx + 0.5) * stringSpacing;
     const getFretX = (fretIndex: number) => fretIndex * fretSpacing; // offset to the right to account for extra open note
     const getNoteCx = (fretIndex: number) => getFretX(fretIndex) - fretSpacing / 2;
 
     const stringX1 = 0;
-    const stringX2 = svgWidth;
+    const stringX2 = coordSpaceWidth;
 
     const fretY1 = getStringY(0);
     const fretY2 = getStringY(strings - 1);
 
-    const noteRadius = fretSpacing * 0.3;
+    const noteRadius = fretSpacing * 0.25;
 
     const viewBoxOffset = Math.abs(getNoteCx(0) - noteRadius);
 
@@ -41,11 +41,25 @@ export function Fretboard({ tuning, frets = 21, strings = 6 }: FretboardProps) {
 
     return (
         <svg
-            viewBox={`${-viewBoxOffset} 0 ${svgWidth + viewBoxOffset + 1} ${svgHeight}`}
+            viewBox={`${-viewBoxOffset} 0 ${coordSpaceWidth + viewBoxOffset + 1} ${coordSpaceHeight}`}
             id="fretboard"
             className="fretboard"
             style={{ maxWidth: '100%', height: 'auto', border: '1px solid black' }}
         >
+            <rect x={-viewBoxOffset} y="0" width={coordSpaceWidth + viewBoxOffset + 1} height="100%" fill="#5c2d08" />
+
+            {Array.from({ length: frets + 1 }).map((_, i) => (
+                <line
+                    key={`fret-${i}`}
+                    x1={getFretX(i)}
+                    y1={i === 0 ? 0 : fretY1}
+                    x2={getFretX(i)}
+                    y2={i === 0 ? coordSpaceHeight : fretY2}
+                    stroke="#aaa269"
+                    strokeWidth={i === 0 ? 4 : 2}
+                />
+            ))}
+
             {Array.from({ length: strings }).map((_, stringIdx) => (
                 <line
                     key={`string-${stringIdx}`}
@@ -53,19 +67,8 @@ export function Fretboard({ tuning, frets = 21, strings = 6 }: FretboardProps) {
                     y1={getStringY(stringIdx)}
                     x2={stringX2}
                     y2={getStringY(stringIdx)}
-                    stroke="black"
+                    stroke="#747474"
                     strokeWidth="2"
-                />
-            ))}
-            {Array.from({ length: frets + 1 }).map((_, i) => (
-                <line
-                    key={`fret-${i}`}
-                    x1={getFretX(i)}
-                    y1={i === 0 ? 0 : fretY1}
-                    x2={getFretX(i)}
-                    y2={i === 0 ? svgHeight : fretY2}
-                    stroke="gray"
-                    strokeWidth={i === 0 ? 3 : 1.5}
                 />
             ))}
 
@@ -77,21 +80,23 @@ export function Fretboard({ tuning, frets = 21, strings = 6 }: FretboardProps) {
                 const markerRadius = fretSpacing * 0.175;
                 const markerX = getFretX(fretIdx) + 0.5 * fretSpacing;
 
+                const markerFill = '#a2a2a2';
+
                 if (fretIdx + 1 === 12 || fretIdx + 1 === 24) {
                     acc.push(
                         <circle
                             key={`marker-${fretIdx}-top`}
                             cx={markerX}
-                            cy={svgHeight / 2 - stringSpacing}
+                            cy={coordSpaceHeight / 2 - stringSpacing}
                             r={markerRadius}
-                            fill="black"
+                            fill={markerFill}
                         />,
                         <circle
                             key={`marker-${fretIdx}-bottom`}
                             cx={markerX}
-                            cy={svgHeight / 2 + stringSpacing}
+                            cy={coordSpaceHeight / 2 + stringSpacing}
                             r={markerRadius}
-                            fill="black"
+                            fill={markerFill}
                         />
                     );
                 } else {
@@ -99,9 +104,9 @@ export function Fretboard({ tuning, frets = 21, strings = 6 }: FretboardProps) {
                         <circle
                             key={`marker-${fretIdx}`}
                             cx={markerX}
-                            cy={svgHeight / 2}
+                            cy={coordSpaceHeight / 2}
                             r={markerRadius}
-                            fill="black"
+                            fill={markerFill}
                         />
                     );
                 }
