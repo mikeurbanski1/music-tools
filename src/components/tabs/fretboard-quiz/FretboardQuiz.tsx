@@ -1,6 +1,6 @@
 import { STRING_TUNINGS } from '../../../lib/utils/consts';
-import { Fretboard } from './Fretboard';
+import { InteractiveFretboard } from './InteractiveFretboard';
 
 export function FretboardQuiz() {
-    return <Fretboard tuning={STRING_TUNINGS[0]} />;
+    return <InteractiveFretboard tuning={STRING_TUNINGS[0]} />;
 }

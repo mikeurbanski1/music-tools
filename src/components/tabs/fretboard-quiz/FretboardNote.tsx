@@ -1,12 +1,10 @@
-import { useState } from 'react';
-
-import type { FretNote, Note } from '../../../lib/models/notes';
+import type { FretNote } from '../../../lib/models/Note';
 
 export interface FretboardNoteProps {
     fret: number;
     string: number;
     r: number;
-    note: Note;
+    note: FretNote;
     helperFns: {
         getStringY: (stringIdx: number) => number;
         getFretX: (fretIndex: number) => number;
@@ -30,8 +28,8 @@ export function FretboardNote({
         <g
             transform={`translate(${getNoteCx(fret)} ${getStringY(string)})`}
             onClick={() => {
-                console.log(`Note: ${note.name}${note.octave}`);
-                handleClick({ fret, string, note });
+                console.log(`Note: ${note.name}`);
+                handleClick(note);
             }}
             style={{ cursor: 'pointer' }}
         >
@@ -51,7 +49,7 @@ export function FretboardNote({
                 fontSize={r * 0.8}
                 fill="black"
             >
-                {note.name}
+                {note.pitchClass}
                 {note.octave}
             </text>
         </g>
