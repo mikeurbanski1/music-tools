@@ -17,8 +17,10 @@ const coordSpaceWidth = 1000;
 
 export interface InteractiveFretboardProps {
     fretboard: Fretboard;
+    quizStarted: boolean;
+    quizNotes?: FretNote[];
 }
-export function InteractiveFretboard({ fretboard }: InteractiveFretboardProps) {
+export function InteractiveFretboard({ fretboard, quizNotes = [], quizStarted }: InteractiveFretboardProps) {
     const tuning = fretboard.tuning;
     const frets = fretboard.frets;
     const strings = tuning.strings;
@@ -48,28 +50,31 @@ export function InteractiveFretboard({ fretboard }: InteractiveFretboardProps) {
 
     const handleNoteClick = (note: FretNote) => {
         console.log(`Note: ${JSON.stringify(note)}`);
-        if (note.equals(selectedNote)) {
-            switch (selectionState) {
-                case 'single':
-                    setHighlightedNotes(fretboard.getSamePitch(note) || []);
-                    setSelectionState('exact');
-                    break;
-                case 'exact':
-                    setHighlightedNotes(fretboard.getSamePitchClass(note) || []);
-                    setSelectionState('class');
-                    break;
-                case 'class':
-                    setSelectedNote(null);
-                    setHighlightedNotes([]);
-                    setSelectionState(undefined);
-                    break;
-                default:
-                    break;
+        if (!quizStarted) {
+            // normal interactivity when quiz is not in progress
+            if (note.equals(selectedNote)) {
+                switch (selectionState) {
+                    case 'single':
+                        setHighlightedNotes(fretboard.getSamePitch(note) || []);
+                        setSelectionState('exact');
+                        break;
+                    case 'exact':
+                        setHighlightedNotes(fretboard.getSamePitchClass(note) || []);
+                        setSelectionState('class');
+                        break;
+                    case 'class':
+                        setSelectedNote(null);
+                        setHighlightedNotes([]);
+                        setSelectionState(undefined);
+                        break;
+                    default:
+                        break;
+                }
+            } else {
+                setSelectedNote(note);
+                setSelectionState('single');
+                setHighlightedNotes([]);
             }
-        } else {
-            setSelectedNote(note);
-            setSelectionState('single');
-            setHighlightedNotes([]);
         }
     };
 
@@ -149,6 +154,7 @@ export function InteractiveFretboard({ fretboard }: InteractiveFretboardProps) {
 
             {Array.from({ length: strings }).map((_, stringIdx) =>
                 Array.from({ length: frets + 1 }).map((_, fretIdx) => {
+                    const noteAtPosition = fretboard.getNoteAt(stringIdx, fretIdx);
                     return (
                         <FretboardNote
                             key={`note-${stringIdx}-${fretIdx}`}
@@ -158,10 +164,9 @@ export function InteractiveFretboard({ fretboard }: InteractiveFretboardProps) {
                             note={fretboard.getNoteAt(stringIdx, fretIdx)}
                             helperFns={{ getFretX, getNoteCx, getStringY }}
                             handleClick={handleNoteClick}
+                            isQuizNote={quizNotes.some((quizNote) => quizNote.equals(noteAtPosition))}
                             isSelected={selectedNote?.equals(stringIdx, fretIdx) || false}
-                            isHighlighted={highlightedNotes.some((highlighted) =>
-                                highlighted.equals(fretboard.getNoteAt(stringIdx, fretIdx))
-                            )}
+                            isHighlighted={highlightedNotes.some((highlighted) => highlighted.equals(noteAtPosition))}
                         />
                     );
                 })

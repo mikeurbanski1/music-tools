@@ -29,35 +29,40 @@ export function FretboardQuiz() {
 
     const resetQuiz = () => {
         console.log('Resetting quiz');
+        setQuizStarted(false);
         setCurrentNote(null);
         setHasCorrectAnswer(false);
         setPitchAnswer(null);
         setOctaveAnswer(null);
     };
 
-    const checkAnswer = () => {
+    const checkAnswer = (pitch: string | null, octave: number | null) => {
         if (!currentNote) {
             return;
         }
-        const isPitchCorrect = pitchAnswer === currentNote.pitchClass;
-        const isOctaveCorrect = !matchOctave || octaveAnswer === currentNote.octave;
+        const isPitchCorrect = pitch === currentNote.pitchClass;
+        const isOctaveCorrect = !matchOctave || octave === currentNote.octave;
         setHasCorrectAnswer(isPitchCorrect && isOctaveCorrect);
     };
 
     const startStopQuiz = () => {
         console.log(`Starting quiz with tuning: ${tuning.name}, frets: ${frets}, matchOctave: ${matchOctave}`);
-        setQuizStarted(!quizStarted);
-        resetQuiz();
+        if (quizStarted) {
+            resetQuiz();
+        } else {
+            setQuizStarted(true);
+            newNote();
+        }
     };
 
     const handlePitchAnswer = (note: string) => {
         setPitchAnswer(note);
-        checkAnswer();
+        checkAnswer(note, octaveAnswer);
     };
 
     const handleOctaveAnswer = (octave: number) => {
         setOctaveAnswer(octave);
-        checkAnswer();
+        checkAnswer(pitchAnswer, octave);
     };
 
     const newNote = () => {
@@ -66,11 +71,16 @@ export function FretboardQuiz() {
         const randomFret = Math.floor(Math.random() * fretRangeForQuiz);
         const note = fretboard.getNoteAt(randomString, randomFret);
         setCurrentNote(note);
+        setHasCorrectAnswer(false);
     };
 
     return (
         <div className="fretboard-quiz">
-            <InteractiveFretboard fretboard={fretboard} />
+            <InteractiveFretboard
+                fretboard={fretboard}
+                quizStarted={quizStarted}
+                quizNotes={quizStarted && currentNote ? [currentNote] : undefined}
+            />
             <div className="frertboard-controls">
                 <label>
                     Frets:

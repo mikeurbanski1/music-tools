@@ -46,13 +46,7 @@ export function FretboardNote({
             }}
             style={{ cursor: 'pointer' }}
         >
-            <circle
-                cx={0}
-                cy={0}
-                r={r}
-                fill={isSelected ? 'yellow' : isHighlighted ? 'lightblue' : 'transparent'}
-                pointerEvents="all"
-            />
+            <circle cx={0} cy={0} r={r} fill={getColor(isSelected, isHighlighted, isQuizNote)} pointerEvents="all" />
             <text
                 visibility={isSelected || isHighlighted ? 'visible' : 'hidden'}
                 x={0}
