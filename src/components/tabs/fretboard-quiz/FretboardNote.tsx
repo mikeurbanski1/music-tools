@@ -1,5 +1,16 @@
 import type { FretNote } from '../../../lib/models/Note';
 
+const selectedColor = 'yellow';
+const highlightedColor = 'lightblue';
+const quizNoteColor = 'red';
+
+const getColor = (isSelected: boolean, isHighlighted: boolean, isQuizNote: boolean) => {
+    if (isSelected) return selectedColor;
+    if (isHighlighted) return highlightedColor;
+    if (isQuizNote) return quizNoteColor;
+    return 'transparent';
+};
+
 export interface FretboardNoteProps {
     fret: number;
     string: number;
@@ -11,6 +22,7 @@ export interface FretboardNoteProps {
         getNoteCx: (fretIndex: number) => number;
     };
     handleClick: (note: FretNote) => void;
+    isQuizNote: boolean;
     isSelected: boolean;
     isHighlighted: boolean;
 }
@@ -21,6 +33,7 @@ export function FretboardNote({
     note,
     helperFns: { getStringY, getNoteCx },
     handleClick,
+    isQuizNote,
     isSelected,
     isHighlighted,
 }: FretboardNoteProps) {

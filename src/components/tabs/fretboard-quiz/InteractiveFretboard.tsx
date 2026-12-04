@@ -3,26 +3,26 @@ import type { JSX } from 'react/jsx-dev-runtime';
 
 import { Fretboard } from '../../../lib/models/Fretboard';
 import type { FretNote } from '../../../lib/models/Note';
-import type { Tuning } from '../../../lib/models/notes';
 import { FretboardNote } from './FretboardNote';
 
+// We will draw the nut (fret 0) at X = 0, and the last fret at X = svgWidth
+// The nut will go from y = 0 to y = svgHeight. The other frets will start and end half a string space from the top and bottom of the SVG.
+// The strings will go from x=0 to x=svgWidth, the top and bottom strings will align with the ends of the frets (and the others evenly spaced within)
+// The note circles for open notes will extend into negative x coordinates, so we will adjust the viewbox to include it
+
+const stringSpacing = 32; // fixed spacing in SVG coordinate space
+
+// SVG coordinate space
+const coordSpaceWidth = 1000;
+
 export interface InteractiveFretboardProps {
-    tuning: Tuning;
-    frets?: number;
-    strings?: number;
+    fretboard: Fretboard;
 }
-export function InteractiveFretboard({ tuning, frets = 21 }: InteractiveFretboardProps) {
+export function InteractiveFretboard({ fretboard }: InteractiveFretboardProps) {
+    const tuning = fretboard.tuning;
+    const frets = fretboard.frets;
     const strings = tuning.strings;
 
-    // We will draw the nut (fret 0) at X = 0, and the last fret at X = svgWidth
-    // The nut will go from y = 0 to y = svgHeight. The other frets will start and end half a string space from the top and bottom of the SVG.
-    // The strings will go from x=0 to x=svgWidth, the top and bottom strings will align with the ends of the frets (and the others evenly spaced within)
-    // The note circles for open notes will extend into negative x coordinates, so we will adjust the viewbox to include it
-
-    const stringSpacing = 32; // fixed spacing in SVG coordinate space
-
-    // SVG coordinate space
-    const coordSpaceWidth = 1000;
     const coordSpaceHeight = strings * stringSpacing;
 
     const fretSpacing = coordSpaceWidth / frets; // the space taken by the open notes extends to the left and so does not affect this
@@ -41,8 +41,6 @@ export function InteractiveFretboard({ tuning, frets = 21 }: InteractiveFretboar
     const noteRadius = fretSpacing * 0.3;
 
     const viewBoxOffset = Math.abs(getNoteCx(0) - noteRadius);
-
-    const fretboard = new Fretboard(tuning, frets);
 
     const [selectedNote, setSelectedNote] = useState<FretNote | null>(null);
     const [selectionState, setSelectionState] = useState<'single' | 'exact' | 'class' | undefined>();
@@ -74,8 +72,6 @@ export function InteractiveFretboard({ tuning, frets = 21 }: InteractiveFretboar
             setHighlightedNotes([]);
         }
     };
-
-    console.log(`Selected note: ${selectedNote?.name || 'none'}`);
 
     return (
         <svg

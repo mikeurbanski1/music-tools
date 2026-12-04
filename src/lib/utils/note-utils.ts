@@ -1,9 +1,4 @@
 import { FretNote } from '../models/Note';
-import { STRING_TUNINGS } from './consts';
-
-export const getTuningsForStringCount = (stringCount: number) => {
-    return STRING_TUNINGS.filter((tuning) => tuning.strings === stringCount);
-};
 
 export function fretPositionEquals(stringIndex1: number, fret1: number, stringIndex2: number, fret2: number): boolean;
 export function fretPositionEquals(note1: FretNote, stringIndex2: number, fret2: number): boolean;
